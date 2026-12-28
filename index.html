@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Renewal Radar — what actually renews, and when you must act</title>
+<meta name="description" content="Paste your subscriptions and contracts. Renewal Radar shows the true annual cost, every renewal date, and the last day you can cancel each one. Export it to your calendar." />
+<style>
+  :root {
+    --ink:#14161a; --muted:#5b6270; --line:#e2e5ea; --bg:#f7f8fa; --card:#fff;
+    --accent:#1f4f7a; --accent-soft:#e8f0f7;
+    --ok:#1f5f4f; --ok-soft:#e7f2ee;
+    --soon:#8a5a00; --soon-soft:#fdf3e0;
+    --act:#a3341f; --act-soft:#fdeceb;
+    --locked:#5b2b6b; --locked-soft:#f3e9f7;
+    --radius:10px; --shadow:0 1px 2px rgba(20,22,26,.06),0 8px 24px rgba(20,22,26,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+  header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px}
+  .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+  h1{font-size:22px;margin:0;letter-spacing:-.01em}
+  .tag{color:var(--muted);font-size:14px}
+  .lede{max-width:780px;margin:10px 0 22px;color:#2b2f37}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+  @media(min-width:920px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;padding:16px 18px 0;font-weight:600}
+  .panel .body{padding:12px 18px 18px}
+  textarea{width:100%;min-height:280px;resize:vertical;padding:12px 13px;border:1px solid var(--line);border-radius:8px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fcfcfd;color:var(--ink)}
+  textarea:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+  button{font:inherit;font-size:14px;border-radius:8px;padding:9px 15px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:#193f61}
+  .hint{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+  label.inline{font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  input[type=date]{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+  .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fcfcfd}
+  .stat .n{font-size:22px;font-weight:650;letter-spacing:-.02em;display:block}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .itemhead{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .name{font-weight:650;font-size:15px}
+  .badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.soon{background:var(--soon-soft);color:var(--soon)}
+  .badge.act{background:var(--act-soft);color:var(--act)}
+  .badge.locked{background:var(--locked-soft);color:var(--locked)}
+  .badge.overdue{background:var(--act-soft);color:var(--act)}
+  .meta{font-size:13.5px;color:#2b2f37;margin:0}
+  .meta b{font-weight:600}
+  .err{border-left:3px solid var(--act);background:var(--act-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin-bottom:8px}
+  .empty{color:var(--muted);font-size:14px}
+  details.help{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px}
+  details.help summary{cursor:pointer;font-weight:600;font-size:14px}
+  details.help p,details.help li{font-size:13.5px;color:#2b2f37}
+  code{font-size:12.5px;background:#eef1f5;padding:1px 5px;border-radius:4px}
+  footer.foot{color:var(--muted);font-size:12.5px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="mark" aria-hidden="true">R</div><h1>Renewal Radar</h1></div>
+    <div class="tag">What actually renews, and the last day you can stop it</div>
+  </header>
+
+  <p class="lede">
+    Subscriptions renew whether or not you remember them, and the cancellation window usually closes days before the
+    charge. Paste your list once and you get the <strong>true annual cost</strong>, every renewal date, and the
+    <strong>last day to cancel each one</strong>, with a calendar file you can actually keep. Everything stays in this
+    browser tab: no account, no upload, no model call.
+  </p>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="input-h">
+      <h2 id="input-h">Your list</h2>
+      <div class="body">
+        <label class="inline" for="today">Today <input type="date" id="today" /></label>
+        <p class="hint" style="margin:8px 0 6px">One subscription per line: <code>name | amount | cycle | next renewal | notice days</code>. Cycle is monthly, quarterly or yearly. Notice days is optional and defaults to 0.</p>
+        <textarea id="list" spellcheck="false" aria-describedby="fmt"></textarea>
+        <p id="fmt" class="hint">Example: <code>Netflix | 649 | monthly | 2027-01-12 | 2</code></p>
+        <div class="row">
+          <button class="primary" id="run">Build the radar</button>
+          <button id="sample">Load a sample</button>
+          <button id="clear">Clear</button>
+          <button id="ics">Download calendar</button>
+        </div>
+        <p class="hint">Saved in this browser only. Nothing is sent anywhere.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="res-h" aria-live="polite">
+      <h2 id="res-h">Radar</h2>
+      <div class="body" id="results"><p class="empty">Paste your list and press Build the radar.</p></div>
+    </section>
+  </div>
+
+  <details class="help">
+    <summary>How the numbers work</summary>
+    <p>Monthly equivalent is the amount for monthly items, a third of the amount for quarterly, a twelfth for yearly.
+      The annual total is that figure times twelve, so a yearly plan and a monthly plan are compared on the same footing.</p>
+    <p>Statuses: <b>act</b> means the cancellation deadline is within seven days, <b>locked</b> means the window has
+      already closed for the coming renewal, <b>soon</b> means it renews within thirty days, <b>overdue</b> means the
+      renewal date has passed and the list needs updating. A cancellation date is only shown when you give notice days.</p>
+    <p>The calendar file has one all-day event per renewal, and one per cancellation deadline, each with an alert
+      three days before (one day before for the cancellation deadline).</p>
+  </details>
+
+  <footer class="foot">Built for First Orbit. Deterministic, dependency-free, no network calls.</footer>
+</div>
+
+<script type="module">
+import { summarise, money, toIcs } from './engine.js';
+
+const SAMPLE = `# name | amount | cycle | next renewal | notice days
+Netflix | 649 | monthly | 2027-01-12 | 2
+Spotify | 119 | monthly | 2027-01-03 | 0
+Adobe Creative Cloud | 1679 | monthly | 2027-02-08 | 14
+Notion Plus | 8000 | yearly | 2027-06-01 | 0
+Domain renewal | 1100 | yearly | 2027-03-19 | 30
+Gym membership | 1500 | quarterly | 2027-01-05 | 7`;
+
+const $ = (id) => document.getElementById(id);
+const list = $('list');
+const results = $('results');
+const todayInput = $('today');
+let current = null;
+
+const iso = (d) => d.toISOString().slice(0, 10);
+todayInput.value = iso(new Date());
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function render(state) {
+  current = state;
+  results.textContent = '';
+  if (!state.items.length && !state.errors.length) {
+    results.append(el('p', 'empty', 'Nothing to read yet. Add a line per subscription.'));
+    return;
+  }
+  for (const err of state.errors) {
+    const box = el('div', 'err');
+    box.append(el('strong', null, 'Skipped a line. '), document.createTextNode(`${err.error}: ${err.raw}`));
+    results.append(box);
+  }
+  const t = state.totals;
+  const summary = el('div', 'summary');
+  const stats = [
+    [money(t.annualCents), 'a year, all subscriptions together'],
+    [money(t.monthlyCents), 'a month, normalised'],
+    [String(t.needsActionCount), 'need a decision now'],
+  ];
+  for (const [n, k] of stats) {
+    const box = el('div', 'stat');
+    box.append(el('span', 'n', n), el('span', 'k', k));
+    summary.append(box);
+  }
+  results.append(summary);
+
+  for (const item of state.items) {
+    const card = el('div', 'item');
+    const head = el('div', 'itemhead');
+    head.append(el('span', 'name', item.name), el('span', `badge ${item.level}`, item.level));
+    card.append(head);
+    const m = el('p', 'meta');
+    m.append(document.createTextNode(`${money(item.cents)} ${item.cycle}, renews ${item.nextDate}. `));
+    m.append(el('b', null, item.reason));
+    card.append(m);
+    if (item.cancelOn) {
+      card.append(el('p', 'meta', `Last day to cancel: ${item.cancelOn} (${item.noticeDays} days notice). Annual equivalent ${money(item.annual)}.`));
+    } else {
+      card.append(el('p', 'meta', `Annual equivalent ${money(item.annual)}. No notice period recorded.`));
+    }
+    results.append(card);
+  }
+}
+
+function run() {
+  const state = summarise(list.value, todayInput.value);
+  render(state);
+  try { localStorage.setItem('renewal-radar-list', list.value); } catch {}
+  return state;
+}
+
+$('run').addEventListener('click', run);
+$('sample').addEventListener('click', () => { list.value = SAMPLE; run(); });
+$('clear').addEventListener('click', () => { list.value = ''; results.textContent = ''; results.append(el('p', 'empty', 'Cleared.')); current = null; try { localStorage.removeItem('renewal-radar-list'); } catch {} });
+todayInput.addEventListener('change', () => { if (list.value.trim()) run(); });
+$('ics').addEventListener('click', () => {
+  const state = current || run();
+  const blob = new Blob([toIcs(state.items)], { type: 'text/calendar' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'renewal-radar.ics';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+try {
+  const saved = localStorage.getItem('renewal-radar-list');
+  if (saved) { list.value = saved; run(); } else { list.value = SAMPLE; run(); }
+} catch { list.value = SAMPLE; run(); }
+</script>
+</body>
+</html>
