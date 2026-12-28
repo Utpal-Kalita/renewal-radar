@@ -33,4 +33,3 @@ It does not know your actual subscriptions: you paste them. It does not predict 
 ## License
 
 MIT
-# renewal-radar
