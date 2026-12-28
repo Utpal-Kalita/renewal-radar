@@ -1,0 +1,7 @@
+# name | amount | cycle | next renewal | notice days
+Netflix | 649 | monthly | 2027-01-12 | 2
+Spotify | 119 | monthly | 2027-01-03 | 0
+Adobe Creative Cloud | 1679 | monthly | 2027-02-08 | 14
+Notion Plus | 8000 | yearly | 2027-06-01 | 0
+Domain renewal | 1100 | yearly | 2027-03-19 | 30
+Gym membership | 1500 | quarterly | 2027-01-05 | 7
